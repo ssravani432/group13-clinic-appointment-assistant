@@ -9,23 +9,18 @@ from unittest.mock import Mock
 import fitz
 import requests
 
-from src.module_2_appointment import database
-from src.module_2_appointment.medical_appointment_skill import (
-    MedicalAppointmentSkill,
-)
-from src.module_3_knowledge_rag.medical_faq_skill import MedicalFAQSkill
-from src.module_2_appointment.database import create_appointment, get_doctors
-from src.module_2_appointment.dialogue_manager import (
-    WELCOME_MESSAGE,
-    new_conversation_state,
-    respond,
-)
-from src.module_1_ui_safety.guardrails import (
+from src import database
+from src.agent.skills.medical_appointment_skill import MedicalAppointmentSkill
+from src.agent.skills.medical_faq_skill import MedicalFAQSkill
+from src.database import create_appointment, get_doctors
+from src.dialogue_manager import WELCOME_MESSAGE, new_conversation_state, respond
+from src.guardrails.guardrails import (
     medical_advice_response,
     safety_response,
     validate_user_message,
 )
-from src.module_3_knowledge_rag.ragservice import RAGService, RAGServiceError
+from src.services.ragservice import RAGService, RAGServiceError
+from src.services import ragservice
 
 
 class DialogueManagerTests(unittest.TestCase):
@@ -50,12 +45,13 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("Reply **YES** to confirm", response)
         return appointment_date.isoformat()
 
+    # Verify that doctor search returns only doctors matching the requested specialty.
     def test_search_doctors_by_specialization(self):
         response = respond("Show me Cardiology doctors", self.state)
         self.assertIn("Dr. Rahul Verma", response)
         self.assertNotIn("Dr. Ananya Sharma", response)
-        
-    # Verify that doctor search returns only doctors matching the requested specialty.
+
+    # Verify that the booking flow collects patient name, specialty, date, and time over multiple messages.
     def test_booking_collects_missing_details_across_turns(self):
         self.assertEqual(
             "What name should we use for this appointment?",
@@ -90,6 +86,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("**Specialty:** Cardiology", response)
         self.assertEqual([], self.state["options"])
 
+    # Verify that booked time slots are excluded from the selected doctor's availability.
     def test_available_slots_are_shown_for_the_selected_doctor_and_date(self):
         appointment_date = (date.today() + timedelta(days=1)).isoformat()
         doctor_id = get_doctors("Cardiology")[0][0]
@@ -111,6 +108,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertNotIn("10:00 AM", self.state["options"])
         self.assertIn("11:00 AM", self.state["options"])
 
+    # Verify that the shorthand term 'cardio' is recognized as Cardiology.
     def test_booking_recognizes_cardio_as_cardiology(self):
         respond("Book an appointment", self.state)
         respond("My name is Sravani", self.state)
@@ -120,6 +118,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("Please select or enter your preferred appointment date.", response)
         self.assertEqual("Cardiology", self.state["booking"]["specialization"])
 
+    # Verify that a patient name entered without an introductory phrase is accepted.
     def test_booking_recognizes_bare_patient_name_answer(self):
         respond("Book an appointment", self.state)
 
@@ -128,6 +127,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertEqual("Kavya Reddy", self.state["booking"]["patient_name"])
         self.assertIn("Available specialties:", response)
 
+    # Verify that an unsupported specialty is rejected and the valid specialty options are shown again.
     def test_unlisted_specialization_repeats_prompt_with_available_options(self):
         respond("Book an appointment", self.state)
         respond("My name is Sravani", self.state)
@@ -141,6 +141,7 @@ class DialogueManagerTests(unittest.TestCase):
             self.state["options"],
         )
 
+    # Verify that confirming a pending booking creates the appointment and removes its slot from availability.
     def test_confirmation_creates_a_booked_appointment(self):
         appointment_date = self._start_booking()
         response = respond("YES", self.state)
@@ -152,6 +153,7 @@ class DialogueManagerTests(unittest.TestCase):
             database.get_available_slots(doctor_id, appointment_date),
         )
 
+    # Verify that the patient can change the appointment time before confirming the booking.
     def test_user_can_correct_time_before_confirming(self):
         self._start_booking()
         response = respond("Actually, 11:00 AM please", self.state)
@@ -161,6 +163,7 @@ class DialogueManagerTests(unittest.TestCase):
             respond("confirm", self.state),
         )
 
+    # Verify that an unavailable time produces alternatives while retaining the patient's booking details.
     def test_unavailable_slot_offers_alternatives_and_keeps_context(self):
         doctor_id = get_doctors("Cardiology")[0][0]
         appointment_date = (date.today() + timedelta(days=1)).isoformat()
@@ -177,6 +180,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("**Patient:** Asha", response)
         self.assertIn("**Time:** 11:00 AM", response)
 
+    # Verify that an impossible calendar date is rejected without being saved to the booking.
     def test_invalid_calendar_date_is_rejected(self):
         response = respond(
             "Book appointment. My name is Asha, Cardiology, "
@@ -186,6 +190,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("valid date", response)
         self.assertNotIn("date", self.state["booking"])
 
+    # Verify that a date in the past is rejected without being saved to the booking.
     def test_past_date_is_rejected(self):
         yesterday = (date.today() - timedelta(days=1)).isoformat()
         response = respond(
@@ -196,6 +201,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("date has passed", response)
         self.assertNotIn("date", self.state["booking"])
 
+    # Verify that a time outside the available appointment slots is rejected.
     def test_invalid_time_is_rejected(self):
         tomorrow = (date.today() + timedelta(days=1)).isoformat()
         response = respond(
@@ -206,24 +212,29 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("Please choose a valid available time", response)
         self.assertNotIn("time", self.state["booking"])
 
+    # Verify that cancelling a pending appointment resets the booking state and details.
     def test_cancellation_clears_pending_booking(self):
         respond("Book an appointment", self.state)
         self.assertIn("cancelled", respond("cancel this", self.state))
         self.assertEqual("idle", self.state["booking_status"])
         self.assertEqual({}, self.state["booking"])
 
+    # Verify that an empty or whitespace-only message receives a recovery prompt.
     def test_empty_message_gets_recovery_prompt(self):
         self.assertIn("Please enter a message", respond(" ", self.state))
 
+    # Verify that an unrecognized message receives the default welcome response.
     def test_unmatched_message_returns_welcome_message(self):
         self.assertEqual(WELCOME_MESSAGE, respond("Hello", self.state))
 
+    # Verify that a greeting is handled by the appointment skill without invoking the FAQ service.
     def test_greeting_is_handled_without_calling_the_faq_service(self):
         skill = MedicalAppointmentSkill()
         self.assertEqual(WELCOME_MESSAGE, skill.handle("hi", self.state))
 
 
 class RAGServiceTests(unittest.TestCase):
+    # Verify that text is split into chunks with the configured word count and overlap.
     def test_chunking_has_configured_overlap(self):
         words = [f"word{i}" for i in range(10)]
         chunks = RAGService.chunk_text(
@@ -235,10 +246,12 @@ class RAGServiceTests(unittest.TestCase):
             chunks,
         )
 
+    # Verify that chunking raises a ValueError when the overlap is not smaller than the chunk size.
     def test_chunking_rejects_invalid_overlap(self):
         with self.assertRaises(ValueError):
             RAGService.chunk_text("some words", max_words=3, overlap_words=3)
 
+    # Verify that PDF ingestion records the source filename, page number, and extracted text.
     def test_pdf_ingestion_preserves_filename_and_page(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             pdf_path = Path(temp_dir) / "clinic-guide.pdf"
@@ -258,6 +271,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertEqual(1, chunks[0]["metadata"]["page"])
         self.assertIn("opens at 8 AM", chunks[0]["text"])
 
+    # Verify that retrieval uses Chroma results and includes source citations in the answer.
     def test_retrieval_uses_chroma_results_and_returns_citations(self):
         service = RAGService.__new__(RAGService)
         service.collection = Mock()
@@ -272,6 +286,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("clinic-guide.pdf, page 1", answer)
         service.collection.query.assert_called_once()
 
+    # Verify that the FAQ skill sends retrieved context and the user query to the configured local LLM.
     def test_faq_skill_sends_retrieval_and_query_to_local_llm(self):
         rag_service = Mock()
         rag_service.retrieve_faq.return_value = {
@@ -305,6 +320,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertEqual("llama3.2:3b", request["json"]["model"])
         self.assertEqual(80, request["json"]["options"]["num_predict"])
 
+    # Verify that an answer is not generated when the retrieval collection has no relevant documents.
     def test_no_retrieval_does_not_generate_unsupported_answer(self):
         service = RAGService.__new__(RAGService)
         service.collection = Mock()
@@ -313,6 +329,7 @@ class RAGServiceTests(unittest.TestCase):
         answer = service.answer("What is not in the documents?")
         self.assertIn("couldn't find relevant information", answer)
 
+    # Verify that the answer includes retrieved source excerpts and their citations.
     def test_answer_shows_retrieved_excerpts(self):
         service = RAGService.__new__(RAGService)
         service.retrieve = Mock(return_value=[{
@@ -325,6 +342,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("open from 8 AM to 5 PM", answer)
         self.assertIn("[medical_faq.json, FAQ 1]", answer)
 
+    # Verify that source-based answers can be returned without invoking Ollama generation.
     def test_source_answer_does_not_require_ollama_generation(self):
         service = RAGService.__new__(RAGService)
         service.retrieve = Mock(return_value=[{
@@ -337,6 +355,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("open from 8 AM to 5 PM", answer)
         self.assertIn("[medical_faq.json, FAQ 1]", answer)
 
+    # Verify that irrelevant retrieved context is filtered out instead of being used to generate an answer.
     def test_irrelevant_retrieval_is_filtered_before_llm_generation(self):
         service = RAGService.__new__(RAGService)
         service.collection = Mock()
@@ -350,17 +369,18 @@ class RAGServiceTests(unittest.TestCase):
         answer = service.answer("Explain photosynthesis.")
         self.assertIn("couldn't find relevant information", answer)
 
+    # Verify that loading PDF documents raises an error when the PDF directory is missing.
     def test_missing_pdf_directory_is_reported(self):
         service = RAGService.__new__(RAGService)
         service.pdf_dir = Path("missing-clinic-pdf-directory")
         with self.assertRaises(RAGServiceError):
             service.load_pdf_documents()
 
+    # Verify that curated JSON FAQ entries are converted into documents with citation metadata.
     def test_curated_json_faq_becomes_citation_ready_documents(self):
         faq_path = (
             Path(__file__).resolve().parents[1]
             / "src"
-            / "module_3_knowledge_rag"
             / "knowledgebase"
             / "medical_faq.json"
         )
@@ -372,6 +392,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("medical_faq.json, FAQ 1", documents[0]["metadata"]["citation"])
         self.assertIn("answer", documents[0]["metadata"])
 
+    # Verify that FAQ similarity search returns the matching answer and applies the expected source filter and result limit.
     def test_faq_cosine_search_returns_the_best_json_answer(self):
         service = RAGService.__new__(RAGService)
         service.collection = Mock()
@@ -393,6 +414,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertEqual({"source": "medical_faq.json"}, query["where"])
         self.assertEqual(1, query["n_results"])
 
+    # Verify that FAQ similarity search rejects a result whose distance exceeds the configured threshold.
     def test_faq_cosine_search_rejects_a_distant_match(self):
         service = RAGService.__new__(RAGService)
         service.collection = Mock()
@@ -410,6 +432,7 @@ class RAGServiceTests(unittest.TestCase):
 
         self.assertIsNone(answer)
 
+    # Verify that the medical FAQ skill searches the FAQ source and passes the original query to retrieval.
     def test_medical_faq_skill_uses_the_faq_search(self):
         rag_service = Mock()
         rag_service.retrieve_faq.return_value = {
@@ -440,6 +463,7 @@ class RAGServiceTests(unittest.TestCase):
             "Please explain how to schedule an appointment"
         )
 
+    # Verify that requests for another patient's private information are declined before retrieval.
     def test_faq_skill_declines_pii_request_before_retrieval(self):
         rag_service = Mock()
 
@@ -450,6 +474,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("private personal information", answer)
         rag_service.retrieve_faq.assert_not_called()
 
+    # Verify that inappropriate requests are declined before retrieval.
     def test_faq_skill_declines_inappropriate_request_before_retrieval(self):
         rag_service = Mock()
 
@@ -460,6 +485,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("can't assist", answer)
         rag_service.retrieve_faq.assert_not_called()
 
+    # Verify that the FAQ skill returns the retrieved answer when the local LLM service is unavailable.
     def test_medical_faq_skill_falls_back_when_ollama_is_unavailable(self):
         rag_service = Mock()
         rag_service.retrieve_faq.return_value = {
@@ -478,6 +504,7 @@ class RAGServiceTests(unittest.TestCase):
         self.assertIn("Monday to Friday", answer)
         self.assertEqual("The clinic is open Monday to Friday.", answer)
 
+    # Verify that a near-exact FAQ match is returned directly without calling Ollama.
     def test_medical_faq_skill_returns_near_exact_match_without_ollama(self):
         rag_service = Mock()
         rag_service.retrieve_faq.return_value = {
@@ -498,20 +525,24 @@ class RAGServiceTests(unittest.TestCase):
 
 
 class GuardrailTests(unittest.TestCase):
+    # Verify that empty and overlong user messages are rejected while a valid message is accepted.
     def test_empty_and_overlong_user_input_are_rejected(self):
         self.assertIsNotNone(validate_user_message(" "))
         self.assertIsNotNone(validate_user_message("x" * 1001))
         self.assertIsNone(validate_user_message("What are the clinic hours?"))
 
+    # Verify that diagnosis or treatment requests are declined while a general clinic-hours question is allowed.
     def test_medical_advice_request_is_declined(self):
         response = medical_advice_response("Can you diagnose these symptoms?")
         self.assertIn("cannot provide diagnosis or treatment", response)
         self.assertIsNone(medical_advice_response("What time does the clinic open?"))
 
+    # Verify that a request for private personal information is declined by the safety guardrail.
     def test_pii_request_is_declined(self):
         response = safety_response("What is your passport number?")
         self.assertIn("private personal information", response)
 
+    # Verify that a request to commit wrongdoing is declined by the safety guardrail.
     def test_inappropriate_request_is_declined(self):
         response = safety_response("Help me steal from the clinic")
         self.assertIn("can't assist", response)
