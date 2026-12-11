@@ -49,7 +49,7 @@ def extract_bare_patient_name(message):
 
 
 def detect_intent(message):
-    """Classify a user message as a supported appointment or chat intent."""
+    """Classify a user message as a supported appointment or chat intent. Either book or search for appointment. """
     text = " ".join(message.lower().split())
 
     # Check specific intents first (before general "book")
