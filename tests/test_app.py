@@ -22,7 +22,8 @@ from src.guardrails.guardrails import (
 from src.services.ragservice import RAGService, RAGServiceError
 from src.services import ragservice
 
-
+# Tests the dialogue manager's handling of doctor searches, appointment booking,
+# user inputs, booking confirmations, cancellations, and conversation state.
 class DialogueManagerTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
