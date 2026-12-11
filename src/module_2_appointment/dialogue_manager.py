@@ -136,6 +136,7 @@ def respond(message, state):
 
     # Handle cancel and reschedule first, regardless of status
     if intent == "cancel":
+        # Get confirmation before booking
         if status == "collecting" or status == "confirm":
             return _cancel(state)
         
