@@ -51,7 +51,7 @@ class DialogueManagerTests(unittest.TestCase):
         self.assertIn("Reply **YES** to confirm", response)
         return appointment_date.isoformat()
 
-    # Verify that doctor search returns only doctors matching the requested specialty.
+    # Verify that doctor search returns only doctors matching the requested specialty. 
     def test_search_doctors_by_specialization(self):
         response = respond("Show me Cardiology doctors", self.state)
         self.assertIn("Dr. Rahul Verma", response)
@@ -531,9 +531,9 @@ class RAGServiceTests(unittest.TestCase):
         llm_client.post.assert_not_called()
 
 
-# Tests the application's guardrails for validating user inputs,
-# declining medical diagnosis or treatment requests, protecting private
-# personal information, and blocking inappropriate requests.
+# Verifies that the application validates user inputs, handles medical
+# advice requests safely, protects patient privacy, and rejects
+# inappropriate or unauthorized requests.
 class GuardrailTests(unittest.TestCase):
     # Verify that empty and overlong user messages are rejected while a valid message is accepted.
     def test_empty_and_overlong_user_input_are_rejected(self):
