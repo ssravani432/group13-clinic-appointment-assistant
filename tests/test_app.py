@@ -9,18 +9,23 @@ from unittest.mock import Mock
 import fitz
 import requests
 
-from src import database
-from src.agent.skills.medical_appointment_skill import MedicalAppointmentSkill
-from src.agent.skills.medical_faq_skill import MedicalFAQSkill
-from src.database import create_appointment, get_doctors
-from src.dialogue_manager import WELCOME_MESSAGE, new_conversation_state, respond
-from src.guardrails.guardrails import (
+from src.module_2_appointment import database
+from src.module_2_appointment.medical_appointment_skill import (
+    MedicalAppointmentSkill,
+)
+from src.module_3_knowledge_rag.medical_faq_skill import MedicalFAQSkill
+from src.module_2_appointment.database import create_appointment, get_doctors
+from src.module_2_appointment.dialogue_manager import (
+    WELCOME_MESSAGE,
+    new_conversation_state,
+    respond,
+)
+from src.module_1_ui_safety.guardrails import (
     medical_advice_response,
     safety_response,
     validate_user_message,
 )
-from src.services.ragservice import RAGService, RAGServiceError
-from src.services import ragservice
+from src.module_3_knowledge_rag.ragservice import RAGService, RAGServiceError
 
 # Tests the dialogue manager's handling of doctor searches, appointment booking,
 # user inputs, booking confirmations, cancellations, and conversation state.
@@ -382,6 +387,7 @@ class RAGServiceTests(unittest.TestCase):
         faq_path = (
             Path(__file__).resolve().parents[1]
             / "src"
+            / "module_3_knowledge_rag"
             / "knowledgebase"
             / "medical_faq.json"
         )
