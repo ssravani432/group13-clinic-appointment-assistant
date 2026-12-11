@@ -54,7 +54,8 @@ class DialogueManagerTests(unittest.TestCase):
         response = respond("Show me Cardiology doctors", self.state)
         self.assertIn("Dr. Rahul Verma", response)
         self.assertNotIn("Dr. Ananya Sharma", response)
-
+        
+    # Verify that doctor search returns only doctors matching the requested specialty.
     def test_booking_collects_missing_details_across_turns(self):
         self.assertEqual(
             "What name should we use for this appointment?",
