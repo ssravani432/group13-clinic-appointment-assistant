@@ -525,6 +525,9 @@ class RAGServiceTests(unittest.TestCase):
         llm_client.post.assert_not_called()
 
 
+# Tests the application's guardrails for validating user inputs,
+# declining medical diagnosis or treatment requests, protecting private
+# personal information, and blocking inappropriate requests.
 class GuardrailTests(unittest.TestCase):
     # Verify that empty and overlong user messages are rejected while a valid message is accepted.
     def test_empty_and_overlong_user_input_are_rejected(self):
