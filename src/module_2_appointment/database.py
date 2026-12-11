@@ -136,7 +136,7 @@ def get_patient_appointments(patient_name):
 
 
 def cancel_appointment(appointment_id):
-    """Cancel an appointment by marking it as cancelled."""
+    """Cancel an appointment by marking it as cancelled. Release the slot"""
     try:
         with get_connection() as conn:
             conn.execute(
