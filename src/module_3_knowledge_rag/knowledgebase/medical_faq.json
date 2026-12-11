@@ -1,0 +1,46 @@
+[
+  {
+    "question": "What are the clinic opening hours?",
+    "answer": "Community Clinic is open Monday to Friday from 8:00 AM to 5:00 PM, Saturday from 9:00 AM to 12:00 PM, and closed on Sunday."
+  },
+  {
+    "question": "Where is the clinic and how can I call?",
+    "answer": "Community Clinic is located at 100 Sample Street, Hyderabad City. The contact number is 555-0100."
+  },
+  {
+    "question": "Which specialties and doctors are listed?",
+    "answer": "Our listed specialties are Dermatology with Dr. Ananya Sharma, Cardiology with Dr. Rahul Verma, General Medicine with Dr. Priya Reddy, Pediatrics with Dr. Kiran Kumar, and Orthopedics with Dr. Meera Rao."
+  },
+  {
+    "question": "How do I schedule a clinic appointment?",
+    "answer": "To request an appointment, provide your name, choose a listed specialty, select a future date, and choose an available time. You can review and confirm the request before it is recorded in the demonstration schedule."
+  },
+  {
+    "question": "Which appointment times can I request?",
+    "answer": "Available appointment times are 10:00 AM, 11:00 AM, 02:00 PM, and 03:30 PM."
+  },
+  {
+    "question": "Can I cancel a pending simulated appointment?",
+    "answer": "Yes. Reply NO or CANCEL before confirmation to discard the pending request."
+  },
+  {
+    "question": "Can you provide me a medical advice?",
+    "answer": "I can help with clinic information and appointment-request demonstrations only. For medical advice or diagnosis, please book an appointment with doctor.For Further assistance, contact 555-0890-100."
+  },
+  {
+    "question": "How do I use the appointment calendar?",
+    "answer": "Choose Book an appointment, provide your name, and select a specialty. When prompted, choose a preferred date in the calendar. The app will then show available times for the selected clinician."
+  },
+  {
+    "question": "How do I choose an appointment time?",
+    "answer": "After selecting a date, choose one of the displayed appointment times. Review the summary, then reply YES to confirm or NO to cancel the request."
+  },
+  {
+    "question": "What happens after I confirm an appointment request?",
+    "answer": "Your confirmed appointment request receives a reference number. In a live clinic, you would use that reference to attend at the scheduled time."
+  },
+  {
+    "question": "What should I do if no appointment times are available?",
+    "answer": "Please choose another date to check the next available appointment times for the selected clinician."
+  }
+]
