@@ -82,6 +82,7 @@ class MedicalFAQSkill:
         max_output_tokens=None,
         ollama_keep_alive=None,
     ):
+        """Configure FAQ retrieval, LLM generation, and response limits."""
         self.rag_service = rag_service
         self.llm_client = llm_client or requests
         self.ollama_url = (
@@ -172,17 +173,20 @@ class MedicalFAQSkill:
 
     @staticmethod
     def _cache_key(question, answer, citation):
+        """Build a normalized key for caching generated FAQ responses."""
         normalized_question = " ".join(question.lower().split())
         return (normalized_question, answer, citation)
 
     @staticmethod
     def _matches_any(text, patterns):
+        """Return whether text matches any regular expression in patterns."""
         return any(
             re.search(pattern, text, re.IGNORECASE)
             for pattern in patterns
         )
 
     def _build_messages(self, skill_args):
+        """Build system and user messages for grounded LLM generation."""
         matched_faq = skill_args["matched_faq"]
         return [
             {"role": "system", "content": self.SYSTEM_PROMPT},
@@ -199,6 +203,7 @@ class MedicalFAQSkill:
         ]
 
     def _generate_response(self, messages):
+        """Call Ollama and return its generated response content."""
         try:
             response = self.llm_client.post(
                 f"{self.ollama_url}/api/chat",

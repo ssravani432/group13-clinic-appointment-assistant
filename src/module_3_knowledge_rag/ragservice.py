@@ -37,6 +37,7 @@ class RAGService:
         chunk_words=180,
         overlap_words=30,
     ):
+        """Configure paths, load documents, and initialize the Chroma collection."""
         self.pdf_dir = Path(pdf_dir or os.getenv(
             "PDF_DIR", ROOT / "data" / "knowledge"
         )).resolve()
@@ -200,6 +201,7 @@ class RAGService:
         return documents
 
     def _index_documents(self, documents):
+        """Upsert current documents and delete records no longer in the source."""
         ids = [item["id"] for item in documents]
         texts = [item["text"] for item in documents]
         metadatas = [item["metadata"] for item in documents]
@@ -286,6 +288,7 @@ class RAGService:
 
     @staticmethod
     def _format_source_excerpts(passages):
+        """Format retrieved passages with their citations for display."""
         return "\n\n".join(
             f"[{passage['citation']}]\n{passage['text']}"
             for passage in passages

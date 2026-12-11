@@ -49,6 +49,7 @@ def extract_bare_patient_name(message):
 
 
 def detect_intent(message):
+    """Classify a user message as a supported appointment or chat intent."""
     text = " ".join(message.lower().split())
 
     # Check specific intents first (before general "book")
@@ -85,6 +86,7 @@ def detect_intent(message):
 
 
 def extract_details(message):
+    """Extract specialty, date, time, and patient name from a message."""
     text = message.lower()
     details = {}
 

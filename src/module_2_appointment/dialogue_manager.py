@@ -48,6 +48,7 @@ def new_conversation_state():
 
 
 def _cancel(state):
+    """Clear pending booking details and return the cancellation response."""
     state["booking"] = {}
     state["booking_status"] = "idle"
     state["options"] = []
@@ -55,6 +56,7 @@ def _cancel(state):
 
 
 def _collect_booking(state):
+    """Validate booking fields and return the next prompt or review summary."""
     booking = state["booking"]
     state["options"] = []
     missing = [field for field in _REQUIRED_FIELDS if not booking.get(field)]

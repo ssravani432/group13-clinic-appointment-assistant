@@ -19,6 +19,7 @@ TIME_SLOTS = ["10:00 AM", "11:00 AM", "02:00 PM", "03:30 PM"]
 
 @contextmanager
 def get_connection():
+    """Yield a transactional SQLite connection and always close it."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     try:
@@ -32,6 +33,7 @@ def get_connection():
 
 
 def initialize_database():
+    """Create the clinic tables and seed doctors when the database is empty."""
     with get_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS doctors (
@@ -67,6 +69,7 @@ def initialize_database():
 
 
 def get_doctors(specialization=None):
+    """Return doctors, optionally filtered by specialization."""
     with get_connection() as conn:
         if specialization:
             return conn.execute(
@@ -82,6 +85,7 @@ def get_doctors(specialization=None):
 
 
 def get_available_slots(doctor_id, appointment_date):
+    """Return unbooked time slots for a doctor on a specific date."""
     with get_connection() as conn:
         booked = conn.execute(
             """SELECT appointment_time FROM appointments
@@ -100,6 +104,7 @@ def get_available_slots(doctor_id, appointment_date):
 
 
 def create_appointment(name, doctor_id, date, time):
+    """Create one appointment and return its ID, or None when the slot is taken."""
     try:
         with get_connection() as conn:
             cursor = conn.execute(

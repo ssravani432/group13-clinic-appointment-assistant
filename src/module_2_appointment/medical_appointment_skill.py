@@ -8,6 +8,7 @@ class MedicalAppointmentSkill:
     """Route appointment and doctor-directory turns to the dialogue manager."""
 
     def handle(self, message, conversation_state):
+        """Route supported appointment turns to the dialogue manager."""
         intent = detect_intent(message)
         
         if (

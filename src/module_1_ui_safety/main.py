@@ -129,6 +129,7 @@ RAG_SERVICE_CACHE_VERSION = "faq-skill-llm-v4"
 
 @st.cache_resource
 def get_rag_service(cache_version):
+    """Create and cache one RAG service instance for the app session."""
     return RAGService()
 
 
@@ -179,6 +180,7 @@ def warm_ollama_model():
 
 
 def clinic_information_answer(question):
+    """Return a grounded clinic answer or a safe unavailable response."""
     with st.spinner("Loading clinic knowledge..."):
         initialize_rag_service()
 
@@ -207,6 +209,7 @@ threading.Thread(
 
 
 def submit_chat_message(message, display_message=None):
+    """Validate a chat turn, route it, and append the assistant response."""
     st.session_state.messages.append({
         "role": "user",
         "content": display_message or message,
