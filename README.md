@@ -225,9 +225,9 @@ and code path as a group. Keep private data and credentials out of the repo.
 Generative AI tools (ChatGPT) were used as supporting tools during the project development and documentation process.
 
 AI assistance was used for:
-  Understanding software architecture and modular design.
-  Reviewing and explaining Python code and test cases.
-  Adding descriptive comments to existing test cases without modifying the implementation.
-  Understanding RAG concepts, PDF processing, embeddings, and Docker configuration.
+- Understanding software architecture and modular design.
+- Reviewing and explaining Python code and test cases.
+- Adding descriptive comments to existing test cases without modifying the implementation.
+- Understanding RAG concepts, PDF processing, embeddings, and Docker configuration.
 
 All AI-assisted suggestions were reviewed by the team. The team remains responsible for the implementation, validation, testing, and final submission.
