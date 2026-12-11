@@ -5,7 +5,7 @@ from src.module_2_appointment.nlp import detect_intent
 
 
 class MedicalAppointmentSkill:
-    """Route appointment and doctor-directory turns to the dialogue manager."""
+    """Route appointment and doctor-directory turns to the dialogue manager for multi turn conversations."""
 
     def handle(self, message, conversation_state):
         """Route supported appointment turns to the dialogue manager."""
