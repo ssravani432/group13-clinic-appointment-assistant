@@ -1,0 +1,19 @@
+{
+  "name": "Clinic Appointment Assistant",
+  "version": "0.1.0",
+  "description": "A clinic information and appointment assistant demo with cited local RAG.",
+  "entrypoint": "streamlit run src/main.py",
+  "capabilities": [
+    "answer clinic information questions from indexed PDF and JSON sources",
+    "cite retrieved source documents and page or FAQ identifiers",
+    "search listed providers by specialization",
+    "collect and validate details for simulated appointments",
+    "confirm, correct, or cancel a pending simulated appointment"
+  ],
+  "constraints": [
+    "does not provide diagnosis or treatment advice",
+    "does not connect to a real clinic or reserve real appointments",
+    "uses example clinic information and a demonstration appointment schedule",
+    "requires a local Ollama service for generated FAQ responses"
+  ]
+}

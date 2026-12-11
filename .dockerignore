@@ -1,0 +1,7 @@
+.env
+.venv
+__pycache__
+.git
+.pytest_cache
+data/chroma
+data/clinic.db
