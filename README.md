@@ -210,12 +210,12 @@ Fill this table with the actual team members, commits, and video timestamps.
 Do not claim work or invent names/registration numbers. The assignment requires
 four members to explain and execute their own modules.
 
-| Member | Registration no. | Owned module/files | Commit/PR | Video time |
+| Member | BITS ID | Owned module | Module link | Video time |
 |---|---|---|---|---|
-| Member 1 | To be completed | To be agreed by team | To be completed | To be completed |
-| Member 2 | To be completed | To be agreed by team | To be completed | To be completed |
-| Member 3 | To be completed | To be agreed by team | To be completed | To be completed |
-| Member 4 | To be completed | To be agreed by team | To be completed | To be completed |
+| Triveni G | 2025AA05908 | Module 1 - UI Safety | [View module](https://github.com/ssravani432/group13-clinic-appointment-assistant/tree/main/src/module_1_ui_safety) | 2 min |
+| SP Keerthana | 2025AA05943 | Module 2 - Appointment | [View module](https://github.com/ssravani432/group13-clinic-appointment-assistant/tree/main/src/module_2_appointment) | 2 min |
+| Sravani S | 2025AA05869 | Module 3 - RAG implementation | [View module](https://github.com/ssravani432/group13-clinic-appointment-assistant/tree/main/src/module_3_knowledge_rag) | 2 min |
+| Hazari Naveen Kumar | 2025AA05847 | Module 4 - Testing and project setup | [View module](https://github.com/ssravani432/group13-clinic-appointment-assistant/tree/main/tests) | 2 min |
 
 Disclose meaningful AI assistance in the final report and verify every result
 and code path as a group. Keep private data and credentials out of the repo.
